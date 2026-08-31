@@ -41,13 +41,14 @@ export default function Item() {
       flex: 1,
       renderCell: (params) => {
         return (
-          <IconButton>
-            <DeleteIcon
-              color='error'
-              onClick={() => {
-                onItemDelete(params.row._id);
-              }}
-            />
+          <IconButton
+            aria-label={`Remove ${params.row.name}`}
+            color='error'
+            onClick={() => {
+              onItemDelete(params.row._id);
+            }}
+          >
+            <DeleteIcon />
           </IconButton>
         );
       }
@@ -61,7 +62,7 @@ export default function Item() {
     loadItems();
   }, []);
 
-  const loadItems = async () => {
+  async function loadItems() {
     const fetchResult = await fetch(`${API_URL}/api/item`, {
       method: 'GET'
     });
@@ -71,7 +72,7 @@ export default function Item() {
 
       setItems(data.itemList);
     }
-  };
+  }
 
   const onCategoryChange = (event) => {
     setNewItemCategory(event.target.value);
@@ -111,7 +112,15 @@ export default function Item() {
     closeDialog();
   };
 
-  const onItemDelete = async (rowId) => {};
+  const onItemDelete = async (rowId) => {
+    const deleteItemResult = await fetch(`${API_URL}/api/item/${rowId}`, {
+      method: 'DELETE'
+    });
+
+    if (deleteItemResult.ok) {
+      await loadItems();
+    }
+  };
 
   return (
     <div>
